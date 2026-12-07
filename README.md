@@ -11,7 +11,7 @@ Real-time accessibility feedback for any Vite app, right inside [Vite DevTools](
 
 It works with every framework Vite supports (Vue, React, Svelte, Solid, vanilla, …) and is the framework-agnostic sibling of [`@nuxt/a11y`](https://github.com/nuxt/a11y).
 
-![The Accessibility panel in Vite DevTools, with the affected elements highlighted on the page](./.github/assets/devtools-highlight.jpg)
+![The Accessibility panel in Vite DevTools, with the affected elements highlighted on the page](./.github/assets/devtools-highlight.png)
 
 ## Getting started
 
@@ -53,7 +53,7 @@ No DevTools? The plugin still scans every page and logs violations to the browse
 
 ## The panel
 
-![Violations grouped by impact across two routes](./.github/assets/devtools-routes.jpg)
+![Violations grouped by impact across two routes](./.github/assets/devtools-routes.png)
 
 **Summary.** Total violations and affected elements, counts per impact level (click one to jump to it), and how many pages have been scanned.
 
