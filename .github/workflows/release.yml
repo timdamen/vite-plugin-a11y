@@ -45,11 +45,10 @@ jobs:
         run: |
           # The token itself never lands in the file: npm expands the variable at publish time
           echo '//registry.npmjs.org/:_authToken=${NPM_TOKEN}' >> ~/.npmrc
-          vp pm publish packages/vite-plugin-a11y --tag ${{ steps.tag.outputs.dist_tag }} -- --no-git-checks
+          # --provenance publishes a signed statement linking the package to this commit and workflow
+          vp pm publish packages/vite-plugin-a11y --tag ${{ steps.tag.outputs.dist_tag }} --provenance --no-git-checks
         env:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-          # Publishes a signed statement linking the package to this commit and workflow
-          NPM_CONFIG_PROVENANCE: true
 
       - name: Create GitHub release
         run: vp dlx changelogithub

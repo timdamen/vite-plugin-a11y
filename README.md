@@ -15,7 +15,7 @@ It works with every framework Vite supports (Vue, React, Svelte, Solid, vanilla,
 
 ## Getting started
 
-Vite DevTools requires Vite 8.3 or newer.
+Vite DevTools requires Vite 8.3 or newer. The plugin works with `@vitejs/devtools` 0.8 and 0.9.
 
 ```bash
 pnpm add -D vite-plugin-a11y @vitejs/devtools
