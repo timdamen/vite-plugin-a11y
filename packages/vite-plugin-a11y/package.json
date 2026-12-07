@@ -1,6 +1,6 @@
 {
   "name": "vite-plugin-a11y",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Real-time accessibility feedback for any Vite app, right inside Vite DevTools. Powered by axe-core.",
   "keywords": [
     "a11y",
