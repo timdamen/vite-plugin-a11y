@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "Monorepo for vite-plugin-a11y",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "vp run build:plugin && vp run playground#dev",
