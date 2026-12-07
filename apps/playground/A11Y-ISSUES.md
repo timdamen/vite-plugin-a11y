@@ -1,6 +1,6 @@
 # A11y Playground - Intentional Accessibility Issues
 
-This playground app contains intentional accessibility issues for testing the Nuxt A11y module.
+This playground app contains intentional accessibility issues for testing vite-plugin-a11y.
 
 ## Common Accessibility Issues Implemented
 

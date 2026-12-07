@@ -4,6 +4,7 @@ import type {
   A11yWindow,
   ElementIdPayload,
   HighlightPayload,
+  PageCommand,
 } from "../shared/types.ts";
 import {
   DEFAULT_ROOT_SELECTORS,
@@ -66,8 +67,17 @@ export function setupA11yRuntime(config: A11yRuntimeConfig, hot?: HotChannel): v
     }
   }
 
+  /**
+   * Listens for a command from the DevTools panel. Commands addressed to
+   * another tab are ignored, so a panel only ever drives its own page.
+   */
   function on(event: string, handler: (payload: never) => void): void {
-    hot?.on(`${HMR_EVENT_PREFIX}:${event}`, handler);
+    hot?.on(`${HMR_EVENT_PREFIX}:${event}`, (command: PageCommand<never>) => {
+      if (command?.tabId && command.tabId !== TAB_ID) {
+        return;
+      }
+      handler(command?.payload);
+    });
   }
 
   const logger = createLogger(config.logIssues);
@@ -81,7 +91,7 @@ export function setupA11yRuntime(config: A11yRuntimeConfig, hot?: HotChannel): v
   const TAB_ID = activeTabTracker.getTabId();
 
   const axeRunner = createAxeRunner(config.axe, (isRunning) => {
-    send(RUNTIME_EVENTS.SCAN_RUNNING, isRunning);
+    send(RUNTIME_EVENTS.SCAN_RUNNING, { tabId: TAB_ID, value: isRunning });
   });
 
   function selectorOf(target: A11yViolation["nodes"][number]["target"]): string {
@@ -152,18 +162,18 @@ export function setupA11yRuntime(config: A11yRuntimeConfig, hot?: HotChannel): v
   on(SERVER_EVENTS.CONNECTED, () => {
     send(RUNTIME_EVENTS.ACTIVE_TAB_CHANGED, activeTabTracker.getStatus());
     send(RUNTIME_EVENTS.ROUTE_CHANGED, { tabId: TAB_ID, route: getCurrentRoute() });
-    send(RUNTIME_EVENTS.CONSTANT_SCANNING_ENABLED, scanner.isEnabled());
+    send(RUNTIME_EVENTS.CONSTANT_SCANNING_ENABLED, { tabId: TAB_ID, value: scanner.isEnabled() });
     void scanAndBroadcast("replace");
   });
 
   on(SERVER_EVENTS.ENABLE_CONSTANT_SCANNING, () => {
     scanner.enable();
-    send(RUNTIME_EVENTS.CONSTANT_SCANNING_ENABLED, true);
+    send(RUNTIME_EVENTS.CONSTANT_SCANNING_ENABLED, { tabId: TAB_ID, value: true });
   });
 
   on(SERVER_EVENTS.DISABLE_CONSTANT_SCANNING, () => {
     scanner.disable();
-    send(RUNTIME_EVENTS.CONSTANT_SCANNING_ENABLED, false);
+    send(RUNTIME_EVENTS.CONSTANT_SCANNING_ENABLED, { tabId: TAB_ID, value: false });
   });
 
   on(SERVER_EVENTS.TRIGGER_SCAN, () => {

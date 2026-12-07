@@ -10,6 +10,7 @@
     "build": "vp run -r build",
     "build:plugin": "vp run --filter vite-plugin-a11y --filter vite-plugin-a11y-client build",
     "test": "vp run -r test",
+    "test:e2e": "vp run e2e#e2e",
     "typecheck": "vp run -r typecheck",
     "ready": "vp check && vp run -r typecheck && vp run -r test && vp run -r build",
     "release": "vp run ready && bumpp -r",

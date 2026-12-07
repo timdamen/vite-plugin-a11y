@@ -14,7 +14,7 @@ jobs:
       group: release
     permissions:
       contents: write # create the GitHub release
-      id-token: write # npm trusted publishing (OIDC) + provenance
+      id-token: write # sign the npm provenance statement
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -42,7 +42,14 @@ jobs:
           fi
 
       - name: Publish to npm
-        run: vp pm publish packages/vite-plugin-a11y --tag ${{ steps.tag.outputs.dist_tag }} -- --no-git-checks
+        run: |
+          # The token itself never lands in the file: npm expands the variable at publish time
+          echo '//registry.npmjs.org/:_authToken=${NPM_TOKEN}' >> ~/.npmrc
+          vp pm publish packages/vite-plugin-a11y --tag ${{ steps.tag.outputs.dist_tag }} -- --no-git-checks
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          # Publishes a signed statement linking the package to this commit and workflow
+          NPM_CONFIG_PROVENANCE: true
 
       - name: Create GitHub release
         run: vp dlx changelogithub

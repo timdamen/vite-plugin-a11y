@@ -47,3 +47,7 @@ coverage
 # Copied from the repository root when packing (scripts/copy-readme.mjs)
 packages/vite-plugin-a11y/README.md
 packages/vite-plugin-a11y/LICENSE
+
+# Playwright
+e2e/test-results
+e2e/playwright-report

@@ -27,8 +27,6 @@ describe("createA11yState", () => {
       options: { defaultHighlight: true, logIssues: true },
       tabs: {},
       activeTab: null,
-      isScanRunning: false,
-      isConstantScanningEnabled: false,
     });
   });
 
@@ -56,7 +54,7 @@ describe("createA11yState", () => {
     const { tabs } = state.snapshot();
     expect(tabs.a).toMatchObject({ currentRoute: "/contact" });
     expect(tabs.a?.violations).toHaveLength(1);
-    expect(tabs.new).toEqual({ violations: [], currentRoute: "/pricing" });
+    expect(tabs.new).toMatchObject({ violations: [], currentRoute: "/pricing" });
   });
 
   it("keeps showing the last active tab when it loses focus", () => {
@@ -85,14 +83,13 @@ describe("createA11yState", () => {
     expect(state.activeViolationCount()).toBe(2);
   });
 
-  it("tracks scan and auto-scan flags", () => {
+  it("tracks scan and auto-scan flags per tab", () => {
     const state = createState();
-    state.setScanRunning(true);
-    state.setConstantScanningEnabled(true);
+    state.setScanRunning("a", true);
+    state.setConstantScanningEnabled("b", true);
 
-    expect(state.snapshot()).toMatchObject({
-      isScanRunning: true,
-      isConstantScanningEnabled: true,
-    });
+    const { tabs } = state.snapshot();
+    expect(tabs.a).toMatchObject({ isScanRunning: true, isConstantScanningEnabled: false });
+    expect(tabs.b).toMatchObject({ isScanRunning: false, isConstantScanningEnabled: true });
   });
 });

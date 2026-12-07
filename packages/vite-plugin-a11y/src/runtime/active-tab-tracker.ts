@@ -6,7 +6,8 @@
  */
 
 const ACTIVE_TAB_CHANNEL_NAME = "vite-a11y-active-tab";
-const TAB_ID_STORAGE_KEY = "vite-a11y-tab-id";
+import { TAB_ID_STORAGE_KEY } from "../shared/constants.ts";
+
 const ACTIVE_TAB_STORAGE_KEY = "vite-a11y-active-tab-id";
 
 export interface ActiveTabStatus {

@@ -55,6 +55,13 @@ export default defineConfig({
         },
       },
       {
+        // Browser tests act step by step: awaiting in sequence is the point.
+        files: ["e2e/**"],
+        rules: {
+          "no-await-in-loop": "off",
+        },
+      },
+      {
         // The playground is a deliberately flawed demo app.
         files: ["apps/playground/**"],
         rules: {

@@ -6,17 +6,52 @@ import type {
 import type { A11yViolation } from "../../../vite-plugin-a11y/src/shared/types.ts";
 import { getDevToolsRpcClient } from "@vitejs/devtools-kit/client";
 import { computed, reactive, ref } from "vue";
+import { TAB_ID_STORAGE_KEY } from "../../../vite-plugin-a11y/src/shared/constants.ts";
 
-// Violations and current route, per browser tab of the inspected app
+// State per browser tab of the inspected app
 const violationsByTab = reactive(new Map<string, Array<A11yViolation>>());
 const routeByTab = reactive(new Map<string, string>());
+const scanRunningByTab = reactive(new Map<string, boolean>());
+const constantScanningByTab = reactive(new Map<string, boolean>());
 
-export const currentActiveTabId = ref("");
+/**
+ * In the embedded dock the panel is an iframe inside the app's own page, so
+ * it belongs to exactly one tab: the one whose id that page stored. Opened as
+ * a standalone DevTools window there is no such page and this is `null`.
+ */
+function readEmbeddingTabId(): string | null {
+  try {
+    if (window.parent === window) {
+      return null;
+    }
+    return window.parent.sessionStorage.getItem(TAB_ID_STORAGE_KEY);
+  } catch {
+    // Cross-origin parent: not embedded in the app
+    return null;
+  }
+}
+
+const embeddingTabId = readEmbeddingTabId();
+
+/**
+ * The tab whose results are shown. Fixed when embedded in a page; otherwise
+ * it follows whichever tab the user focused last.
+ */
+export const currentActiveTabId = ref(embeddingTabId ?? "");
 export const totalTabCount = ref(1);
 export const isConnected = ref(false);
 export const connectionError = ref<string | null>(null);
-export const isScanRunning = ref(false);
-export const isConstantScanningEnabled = ref(false);
+export const isScanRunning = computed({
+  get: () => scanRunningByTab.get(currentActiveTabId.value) ?? false,
+  set: (running) => {
+    if (currentActiveTabId.value) {
+      scanRunningByTab.set(currentActiveTabId.value, running);
+    }
+  },
+});
+export const isConstantScanningEnabled = computed(
+  () => constantScanningByTab.get(currentActiveTabId.value) ?? false,
+);
 export const isRouteChangeScan = ref(false);
 export const defaultHighlight = ref(false);
 
@@ -54,6 +89,9 @@ function createA11yRpc(client: DevToolsRpcClient): A11yRpc {
 let rpc: A11yRpc | undefined;
 
 function setActiveTab(tabId: string, isActive: boolean): void {
+  if (embeddingTabId) {
+    return;
+  }
   // A tab that loses focus stays selected until another one takes over, so the
   // panel keeps showing the page the user last looked at.
   if (isActive || !currentActiveTabId.value) {
@@ -73,11 +111,11 @@ export async function connect(): Promise<void> {
         currentActiveTabId.value = payload.tabId;
       }
     });
-    rpc.on("vite-a11y:scan-running", (running) => {
-      isScanRunning.value = running;
+    rpc.on("vite-a11y:scan-running", ({ tabId, value }) => {
+      scanRunningByTab.set(tabId, value);
     });
-    rpc.on("vite-a11y:constant-scanning-enabled", (enabled) => {
-      isConstantScanningEnabled.value = enabled;
+    rpc.on("vite-a11y:constant-scanning-enabled", ({ tabId, value }) => {
+      constantScanningByTab.set(tabId, value);
     });
     rpc.on("vite-a11y:route-changed", ({ tabId, route }) => {
       const previous = routeByTab.get(tabId);
@@ -100,10 +138,10 @@ export async function connect(): Promise<void> {
     // Render what the server already knows, then ask the page for a fresh scan.
     const state = await rpc.call("vite-a11y:get-state");
     defaultHighlight.value = state.options.defaultHighlight;
-    isConstantScanningEnabled.value = state.isConstantScanningEnabled;
     for (const [tabId, tab] of Object.entries(state.tabs)) {
       violationsByTab.set(tabId, tab.violations);
       routeByTab.set(tabId, tab.currentRoute);
+      constantScanningByTab.set(tabId, tab.isConstantScanningEnabled);
     }
     if (state.activeTab) {
       setActiveTab(state.activeTab.tabId, true);
@@ -111,10 +149,15 @@ export async function connect(): Promise<void> {
     }
 
     isConnected.value = true;
-    await rpc.call("vite-a11y:connected");
+    await rpc.call("vite-a11y:connected", targetTab());
   } catch (error) {
     connectionError.value = error instanceof Error ? error.message : String(error);
   }
+}
+
+/** The tab commands are sent to; `null` (every tab) until one is known. */
+function targetTab(): string | null {
+  return currentActiveTabId.value || null;
 }
 
 function fire(run: (client: A11yRpc) => Promise<unknown>): void {
@@ -125,41 +168,41 @@ function fire(run: (client: A11yRpc) => Promise<unknown>): void {
 }
 
 export function enableConstantScanning(): void {
-  fire((client) => client.call("vite-a11y:enable-constant-scanning"));
+  fire((client) => client.call("vite-a11y:enable-constant-scanning", targetTab()));
 }
 
 export function disableConstantScanning(): void {
-  fire((client) => client.call("vite-a11y:disable-constant-scanning"));
+  fire((client) => client.call("vite-a11y:disable-constant-scanning", targetTab()));
 }
 
 export function triggerScan(): void {
-  fire((client) => client.call("vite-a11y:trigger-scan"));
+  fire((client) => client.call("vite-a11y:trigger-scan", targetTab()));
 }
 
 export function resetViolations(): void {
-  fire((client) => client.call("vite-a11y:reset"));
+  fire((client) => client.call("vite-a11y:reset", targetTab()));
 }
 
 export function highlightElement(selector: string, id?: number, color?: string): void {
-  fire((client) => client.call("vite-a11y:highlight-element", selector, id, color));
+  fire((client) => client.call("vite-a11y:highlight-element", targetTab(), selector, id, color));
 }
 
 export function unhighlightElement(selector: string): void {
-  fire((client) => client.call("vite-a11y:unhighlight-element", selector));
+  fire((client) => client.call("vite-a11y:unhighlight-element", targetTab(), selector));
 }
 
 export function unhighlightAll(): void {
-  fire((client) => client.call("vite-a11y:unhighlight-all"));
+  fire((client) => client.call("vite-a11y:unhighlight-all", targetTab()));
 }
 
 export function updateElementId(selector: string, id: number): void {
-  fire((client) => client.call("vite-a11y:update-element-id", selector, id));
+  fire((client) => client.call("vite-a11y:update-element-id", targetTab(), selector, id));
 }
 
 export function removeElementIdBadge(selector: string): void {
-  fire((client) => client.call("vite-a11y:remove-element-id-badge", selector));
+  fire((client) => client.call("vite-a11y:remove-element-id-badge", targetTab(), selector));
 }
 
 export function scrollToElement(selector: string): void {
-  fire((client) => client.call("vite-a11y:scroll-to-element", selector));
+  fire((client) => client.call("vite-a11y:scroll-to-element", targetTab(), selector));
 }

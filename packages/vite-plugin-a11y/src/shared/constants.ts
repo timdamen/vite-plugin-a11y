@@ -82,6 +82,12 @@ export const SERVER_EVENTS = {
   SCROLL_TO_ELEMENT: "scrollToElement",
 } as const;
 
+/**
+ * sessionStorage key holding a tab's id. The page writes it; a panel embedded
+ * in that page reads it to know which tab it belongs to.
+ */
+export const TAB_ID_STORAGE_KEY = "vite-a11y-tab-id";
+
 /** Namespace for DevTools RPC functions. */
 export const RPC_NAMESPACE = "vite-a11y";
 

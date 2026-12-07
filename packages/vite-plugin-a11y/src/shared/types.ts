@@ -64,6 +64,29 @@ export interface ActiveTabPayload {
   totalTabCount: number;
 }
 
+/** A per-tab on/off state reported by the page (scan running, auto-scan enabled). */
+export interface TabFlagPayload {
+  tabId: string;
+  value: boolean;
+}
+
+/**
+ * A command from the DevTools panel to the page. `tabId` names the tab it is
+ * meant for; `null` addresses every open tab.
+ */
+export interface PageCommand<T = unknown> {
+  tabId: string | null;
+  payload: T;
+}
+
+/** Everything the server knows about one browser tab of the app. */
+export interface A11yTabState {
+  violations: Array<A11yViolation>;
+  currentRoute: string;
+  isScanRunning: boolean;
+  isConstantScanningEnabled: boolean;
+}
+
 export interface HighlightPayload {
   selector: string;
   id?: number;
@@ -97,8 +120,6 @@ export interface A11yClientOptions {
 /** Snapshot of everything the server knows, for a panel that just connected. */
 export interface A11yStateSnapshot {
   options: A11yClientOptions;
-  tabs: Record<string, { violations: Array<A11yViolation>; currentRoute: string }>;
+  tabs: Record<string, A11yTabState>;
   activeTab: ActiveTabPayload | null;
-  isScanRunning: boolean;
-  isConstantScanningEnabled: boolean;
 }

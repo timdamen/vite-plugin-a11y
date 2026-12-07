@@ -1,12 +1,14 @@
 import type { PluginWithDevTools } from "@vitejs/devtools-kit";
 import type { ResolvedConfig, UserConfig, ViteDevServer } from "vite";
 import type { A11yPluginOptions, ResolvedA11yOptions } from "./options.ts";
-import type { A11yClientFunctions } from "./rpc-types.ts";
+import type { A11yClientFunctions, TargetTab } from "./rpc-types.ts";
 import type {
   A11yRuntimeConfig,
   ActiveTabPayload,
   ElementIdPayload,
   HighlightPayload,
+  PageCommand,
+  TabFlagPayload,
   ViolationsPayload,
 } from "./shared/types.ts";
 import { existsSync } from "node:fs";
@@ -86,8 +88,9 @@ export function a11y(userOptions: A11yPluginOptions = {}): PluginWithDevTools {
   let report: ReturnType<typeof createBuildReport> | undefined;
   const runtime = resolveRuntimeEntry();
 
-  function sendToPage(event: string, payload?: unknown): void {
-    server?.ws.send(`${HMR_EVENT_PREFIX}:${event}`, payload);
+  function sendToPage(event: string, tabId: TargetTab, payload?: unknown): void {
+    const command: PageCommand = { tabId, payload };
+    server?.ws.send(`${HMR_EVENT_PREFIX}:${event}`, command);
   }
 
   return {
@@ -262,13 +265,13 @@ export function a11y(userOptions: A11yPluginOptions = {}): PluginWithDevTools {
           updateBadge();
           broadcast("vite-a11y:show-violations", payload);
         });
-        fromPage(RUNTIME_EVENTS.SCAN_RUNNING, (running: boolean) => {
-          state.setScanRunning(running);
-          broadcast("vite-a11y:scan-running", running);
+        fromPage(RUNTIME_EVENTS.SCAN_RUNNING, (payload: TabFlagPayload) => {
+          state.setScanRunning(payload.tabId, payload.value);
+          broadcast("vite-a11y:scan-running", payload);
         });
-        fromPage(RUNTIME_EVENTS.CONSTANT_SCANNING_ENABLED, (enabled: boolean) => {
-          state.setConstantScanningEnabled(enabled);
-          broadcast("vite-a11y:constant-scanning-enabled", enabled);
+        fromPage(RUNTIME_EVENTS.CONSTANT_SCANNING_ENABLED, (payload: TabFlagPayload) => {
+          state.setConstantScanningEnabled(payload.tabId, payload.value);
+          broadcast("vite-a11y:constant-scanning-enabled", payload);
         });
         fromPage(RUNTIME_EVENTS.ROUTE_CHANGED, (payload: { tabId: string; route: string }) => {
           state.setRoute(payload.tabId, payload.route);
@@ -290,8 +293,8 @@ export function a11y(userOptions: A11yPluginOptions = {}): PluginWithDevTools {
             name: `${RPC_NAMESPACE}:${name}`,
             type: "action",
             setup: () => ({
-              handler: async (...args: Args) => {
-                sendToPage(event, toPayload?.(...args));
+              handler: async (tabId: TargetTab, ...args: Args) => {
+                sendToPage(event, tabId, toPayload?.(...args));
               },
             }),
           });

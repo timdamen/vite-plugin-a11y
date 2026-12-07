@@ -1,7 +1,7 @@
 import type { ResolvedA11yOptions } from "../options.ts";
 import type {
   A11yStateSnapshot,
-  A11yViolation,
+  A11yTabState,
   ActiveTabPayload,
   ViolationsPayload,
 } from "../shared/types.ts";
@@ -11,25 +11,31 @@ import type {
  * DevTools panel that opens later can render immediately.
  */
 export function createA11yState(options: ResolvedA11yOptions) {
-  const tabs = new Map<string, { violations: Array<A11yViolation>; currentRoute: string }>();
+  const tabs = new Map<string, A11yTabState>();
   let activeTab: ActiveTabPayload | null = null;
-  let isScanRunning = false;
-  let isConstantScanningEnabled = false;
+
+  function tab(tabId: string): A11yTabState {
+    let state = tabs.get(tabId);
+    if (!state) {
+      state = {
+        violations: [],
+        currentRoute: "/",
+        isScanRunning: false,
+        isConstantScanningEnabled: false,
+      };
+      tabs.set(tabId, state);
+    }
+    return state;
+  }
 
   return {
     setViolations(payload: ViolationsPayload): void {
-      tabs.set(payload.tabId, {
-        violations: payload.violations,
-        currentRoute: payload.currentRoute,
-      });
+      const state = tab(payload.tabId);
+      state.violations = payload.violations;
+      state.currentRoute = payload.currentRoute;
     },
     setRoute(tabId: string, route: string): void {
-      const tab = tabs.get(tabId);
-      if (tab) {
-        tab.currentRoute = route;
-      } else {
-        tabs.set(tabId, { violations: [], currentRoute: route });
-      }
+      tab(tabId).currentRoute = route;
     },
     setActiveTab(payload: ActiveTabPayload): void {
       // Only an active tab takes over; a tab going inactive does not unset it,
@@ -40,16 +46,16 @@ export function createA11yState(options: ResolvedA11yOptions) {
         activeTab = { ...activeTab, totalTabCount: payload.totalTabCount };
       }
     },
-    setScanRunning(running: boolean): void {
-      isScanRunning = running;
+    setScanRunning(tabId: string, running: boolean): void {
+      tab(tabId).isScanRunning = running;
     },
-    setConstantScanningEnabled(enabled: boolean): void {
-      isConstantScanningEnabled = enabled;
+    setConstantScanningEnabled(tabId: string, enabled: boolean): void {
+      tab(tabId).isConstantScanningEnabled = enabled;
     },
     /** Number of violations on the page the user is looking at. */
     activeViolationCount(): number {
-      const tab = activeTab ? tabs.get(activeTab.tabId) : undefined;
-      return tab?.violations.length ?? 0;
+      const state = activeTab ? tabs.get(activeTab.tabId) : undefined;
+      return state?.violations.length ?? 0;
     },
     snapshot(): A11yStateSnapshot {
       return {
@@ -59,8 +65,6 @@ export function createA11yState(options: ResolvedA11yOptions) {
         },
         tabs: Object.fromEntries(tabs),
         activeTab,
-        isScanRunning,
-        isConstantScanningEnabled,
       };
     },
   };

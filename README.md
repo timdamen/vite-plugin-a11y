@@ -47,6 +47,7 @@ No DevTools? The plugin still scans every page and logs violations to the browse
 - 🔄 **Route aware**: results are tracked per route as you navigate, with the current page first. Works with any History API or hash router.
 - ♻️ **Updates as you fix**: every hot update triggers a rescan, so a fixed violation disappears without a reload.
 - ⚙️ **Auto-scan**: optionally rescan after clicks, input and keyboard events to catch issues in menus, dialogs and other transient UI.
+- 🪟 **Multi-tab aware**: with the app open in several tabs, each tab's panel shows and controls only its own page.
 - 🔢 **Dock badge**: the number of violations on the current page, visible without opening the panel.
 - 📋 **Reports**: copy a plain-text report from the panel, or generate a markdown report during `vite build` for CI.
 
@@ -188,8 +189,9 @@ vp run dev        # build the plugin and start the playground
 vp check          # format, lint and type-check
 vp run typecheck  # type-check Vue single-file components
 vp run test       # run the unit tests
+vp run test:e2e   # run the end-to-end tests (Playwright)
 vp run build      # build everything
-vp run ready      # all of the above, as CI runs it
+vp run ready      # check, type-check, unit tests and build, as CI runs them
 ```
 
 | Path                        | What                                                                                                                |
@@ -197,6 +199,7 @@ vp run ready      # all of the above, as CI runs it
 | `packages/vite-plugin-a11y` | The published plugin: Vite plugin (Node) and in-page runtime (browser).                                             |
 | `packages/client`           | The DevTools panel, a Vue app built on [`@antfu/design`](https://github.com/antfu/design). Bundled into the plugin. |
 | `apps/playground`           | A Vue app full of intentional accessibility issues, for trying things out.                                          |
+| `e2e`                       | Playwright tests that drive the playground and the DevTools panel in a real browser.                                |
 
 To work on the panel with hot reloading, run its dev server and point the playground at it:
 
@@ -208,13 +211,33 @@ vp run dev:client
 VITE_A11Y_CLIENT_DEV_URL=http://localhost:3030 vp run playground#dev
 ```
 
+### Testing
+
+Unit tests (Vitest, through `vp test`) cover the runtime, the dev-server state, the build report and the plugin's Vite hooks.
+
+End-to-end tests run the playground with the built plugin and operate the panel like a user would: scanning, highlighting, navigating, filtering by WCAG level, clearing, copying a report and auto-scan. Install the browser once, then run them:
+
+```bash
+vp run e2e#e2e:install
+```
+
+```bash
+vp run test:e2e
+```
+
+```bash
+vp run e2e#e2e:ui   # Playwright's interactive UI
+```
+
+Vite DevTools only talks to browsers it trusts. The tests keep that protection on: each run generates a secret that is handed to the playground dev server as a pre-approved DevTools token and to the test browser.
+
 ### Releasing
 
 ```bash
 vp run release
 ```
 
-This runs every check, asks for the new version, then commits, tags and pushes. The pushed tag triggers the release workflow, which publishes to npm and creates the GitHub release.
+This runs every check, asks for the new version, then commits, tags and pushes. The pushed tag triggers the release workflow, which publishes to npm (with provenance, using the `NPM_TOKEN` repository secret) and creates the GitHub release.
 
 ## Credits
 

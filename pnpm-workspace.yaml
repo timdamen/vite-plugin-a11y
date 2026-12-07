@@ -1,12 +1,14 @@
 packages:
   - apps/*
   - packages/*
+  - e2e
 
 catalogMode: prefer
 
 catalog:
   "@antfu/design": ^0.6.0
   "@iconify-json/ph": ^1.2.2
+  "@playwright/test": ^1.65.2
   "@types/jsdom": ^30.0.0
   "@types/node": ^26.6.5
   "@unocss/reset": ^66.13.1
