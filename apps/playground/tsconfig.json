@@ -10,7 +10,11 @@
     "verbatimModuleSyntax": true,
     "moduleDetection": "force",
     "noEmit": true,
-    "strict": true
+    "strict": true,
+    // Type-check against the plugin's source, so checks work before a build.
+    "paths": {
+      "vite-plugin-a11y": ["../../packages/vite-plugin-a11y/src/index.ts"]
+    }
   },
   "include": ["src", "vite.config.ts"]
 }

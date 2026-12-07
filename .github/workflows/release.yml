@@ -42,7 +42,7 @@ jobs:
           fi
 
       - name: Publish to npm
-        run: vp pm publish --filter vite-plugin-a11y --no-git-checks --tag ${{ steps.tag.outputs.dist_tag }}
+        run: vp pm publish packages/vite-plugin-a11y --tag ${{ steps.tag.outputs.dist_tag }} -- --no-git-checks
 
       - name: Create GitHub release
         run: vp dlx changelogithub

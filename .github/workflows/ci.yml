@@ -26,8 +26,7 @@ jobs:
 
       # Format, lint and type-check (TypeScript)
       - run: vp check
-      # Build first: the playground type-checks against the built plugin
-      - run: vp run -r build
       # Type-check Vue single-file components
       - run: vp run -r typecheck
       - run: vp run -r test
+      - run: vp run -r build
