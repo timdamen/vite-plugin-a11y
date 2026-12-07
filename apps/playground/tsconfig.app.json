@@ -1,0 +1,6 @@
+{
+  // Used by `vue-tsc` (the `typecheck` script): application source only.
+  // Config files are type-checked by `vp check`.
+  "extends": "./tsconfig.json",
+  "include": ["src"]
+}

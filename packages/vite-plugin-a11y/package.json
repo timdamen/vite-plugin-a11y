@@ -1,0 +1,70 @@
+{
+  "name": "vite-plugin-a11y",
+  "version": "0.0.0",
+  "description": "Real-time accessibility feedback for any Vite app, right inside Vite DevTools. Powered by axe-core.",
+  "keywords": [
+    "a11y",
+    "accessibility",
+    "axe-core",
+    "devtools",
+    "vite",
+    "vite-devtools",
+    "vite-plugin",
+    "wcag"
+  ],
+  "homepage": "https://github.com/timdamen/vite-plugin-a11y#readme",
+  "bugs": {
+    "url": "https://github.com/timdamen/vite-plugin-a11y/issues"
+  },
+  "license": "MIT",
+  "author": "Tim Damen",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/timdamen/vite-plugin-a11y.git",
+    "directory": "packages/vite-plugin-a11y"
+  },
+  "files": [
+    "dist",
+    "dist-client"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./dist/index.mjs",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "vp pack",
+    "dev": "vp pack --watch",
+    "test": "vp test",
+    "prepack": "node ../../scripts/copy-readme.mjs"
+  },
+  "dependencies": {
+    "@vitejs/devtools-kit": "catalog:",
+    "axe-core": "catalog:",
+    "linkedom": "catalog:"
+  },
+  "devDependencies": {
+    "@types/jsdom": "catalog:",
+    "@types/node": "catalog:",
+    "@vitejs/devtools": "catalog:",
+    "jsdom": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "peerDependencies": {
+    "@vitejs/devtools": ">=0.9.0",
+    "vite": ">=8.3.0"
+  },
+  "peerDependenciesMeta": {
+    "@vitejs/devtools": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "name": "vite-plugin-a11y-client",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vp dev --port 3030",
+    "build": "vp build",
+    "typecheck": "vue-tsc --noEmit -p tsconfig.app.json"
+  },
+  "devDependencies": {
+    "@antfu/design": "catalog:",
+    "@iconify-json/ph": "catalog:",
+    "@unocss/reset": "catalog:",
+    "@unocss/transformer-directives": "catalog:",
+    "@vitejs/devtools-kit": "catalog:",
+    "@vitejs/plugin-vue": "catalog:",
+    "@vueuse/core": "catalog:",
+    "axe-core": "catalog:",
+    "colorjs.io": "catalog:",
+    "reka-ui": "catalog:",
+    "typescript": "catalog:vue-typecheck",
+    "unocss": "catalog:",
+    "vite": "catalog:",
+    "vite-plus": "catalog:",
+    "vue": "catalog:",
+    "vue-afloat": "catalog:",
+    "vue-tsc": "catalog:"
+  }
+}

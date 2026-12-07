@@ -1,0 +1,33 @@
+name: ci
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: voidzero-dev/setup-vp@56918a6d0c629c55ae8b88826a7d47fda85769ee # v1.9.0
+        with:
+          node-version: "24"
+          cache: true
+
+      # Format, lint and type-check (TypeScript)
+      - run: vp check
+      # Build first: the playground type-checks against the built plugin
+      - run: vp run -r build
+      # Type-check Vue single-file components
+      - run: vp run -r typecheck
+      - run: vp run -r test

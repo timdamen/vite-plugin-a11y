@@ -1,0 +1,40 @@
+{
+  "name": "vite-plugin-a11y-monorepo",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Monorepo for vite-plugin-a11y",
+  "type": "module",
+  "scripts": {
+    "dev": "vp run build:plugin && vp run playground#dev",
+    "dev:client": "vp run vite-plugin-a11y-client#dev",
+    "build": "vp run -r build",
+    "build:plugin": "vp run --filter vite-plugin-a11y --filter vite-plugin-a11y-client build",
+    "test": "vp run -r test",
+    "typecheck": "vp run -r typecheck",
+    "ready": "vp check && vp run -r typecheck && vp run -r test && vp run -r build",
+    "release": "vp run ready && bumpp -r",
+    "prepare": "vp config"
+  },
+  "dependencies": {
+    "@vitejs/devtools-kit": "catalog:",
+    "axe-core": "catalog:",
+    "linkedom": "catalog:"
+  },
+  "devDependencies": {
+    "@types/jsdom": "catalog:",
+    "@vitejs/devtools": "catalog:",
+    "bumpp": "catalog:",
+    "jsdom": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.6.0",
+      "onFail": "download"
+    }
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  }
+}
