@@ -1,0 +1,4 @@
+# Always check out with LF, so the formatter agrees on every platform
+* text=auto eol=lf
+*.jpg binary
+*.png binary
