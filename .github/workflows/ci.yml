@@ -32,14 +32,28 @@ jobs:
       - run: vp run -r build
 
   e2e:
+    name: e2e (devtools ${{ matrix.devtools.name }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # The lockfile pins the newest @vitejs/devtools. Vite itself recommends
+        # 0.7 and 0.8 (its peer range), so those are exercised as well.
+        devtools:
+          - { name: "lockfile", range: "" }
+          - { name: "0.8", range: "^0.8.0" }
+          - { name: "0.7", range: "^0.7.1" }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: voidzero-dev/setup-vp@56918a6d0c629c55ae8b88826a7d47fda85769ee # v1.9.0
         with:
           node-version: "24"
           cache: true
+
+      - name: Use @vitejs/devtools ${{ matrix.devtools.range }}
+        if: matrix.devtools.range != ''
+        run: vp add --filter playground -D "@vitejs/devtools@${{ matrix.devtools.range }}"
 
       - name: Install Chromium
         run: vp exec playwright install --with-deps chromium
@@ -51,7 +65,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
-          name: playwright-report
+          name: playwright-report-devtools-${{ matrix.devtools.name }}
           path: |
             e2e/playwright-report
             e2e/test-results
